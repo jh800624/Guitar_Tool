@@ -1,6 +1,7 @@
 import * as E from './edit.mjs'
 import { putSong, getSong, deleteSong, listSongs } from './store.mjs'
 import { convertLegacy, LEGACY_KEY } from './legacy.mjs'
+import { setUpRecorder, openRecorder, openAudioFile } from './record-dialog.mjs'
 
 const at = globalThis.alphaTab
 const $ = id => document.getElementById(id)
@@ -268,6 +269,8 @@ const actions = {
   'save-midi': () => api.downloadMidi(),
   'save-gp': () => saveGp(),
   open: () => $('file').click(),
+  record: () => openRecorder(),
+  'open-audio': () => $('audio-file').click(),
   new: () => newSongDialog(),
   'add-track': () => addTrackDialog(),
   'track-settings': () => trackDialog(),
@@ -542,10 +545,17 @@ $('file').onchange = attempt(async () => {
   $('file').value = ''
   if (file) await importFile(file)
 })
+$('audio-file').onchange = attempt(async () => {
+  const [file] = $('audio-file').files
+  $('audio-file').value = ''
+  if (file) await openAudioFile(file)
+})
+setUpRecorder({ getScore: () => score, getJson: () => song.json, getCursor: () => cur, commit, stopPlayback: () => api.stop() })
 document.addEventListener('dragover', event => event.preventDefault())
 document.addEventListener('drop', attempt(async event => {
   event.preventDefault()
-  if (event.dataTransfer.files[0]) await importFile(event.dataTransfer.files[0])
+  const [file] = event.dataTransfer.files
+  if (file) await (file.type.startsWith('audio/') ? openAudioFile(file) : importFile(file))
 }))
 
 $('fretboard').addEventListener('click', attempt(event => {

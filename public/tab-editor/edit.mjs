@@ -113,7 +113,7 @@ export function clampCursor(score, cur) {
   return { track, staff, bar, voice, beat, string: clamp(cur.string, 1, Math.max(tuning.length, 1)) }
 }
 
-const applyPen = (beat, pen) => {
+export const applyPen = (beat, pen) => {
   beat.duration = pen.duration
   beat.dots = pen.dots
   beat.tupletNumerator = pen.triplet ? 3 : -1
