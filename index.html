@@ -231,7 +231,7 @@ document.querySelectorAll('.page-tab').forEach(btn => {
 // 編輯器有 3 MB 多，第一次切到分頁才載入
 const tabFrame = document.getElementById('tabFrame');
 function openTabEditor() {
-  if (!tabFrame.getAttribute('src')) tabFrame.src = 'tab-editor/index.html';
+  if (!tabFrame.getAttribute('src')) tabFrame.src = `tab-editor/index.html?v=${__BUILD_VERSION__}`;
   tabFrame.contentWindow.focus(); // 快速鍵要焦點在編輯器裡才有作用
 }
 function syncTabTheme() {
