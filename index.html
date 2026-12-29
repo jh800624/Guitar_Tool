@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>Guitar_Tool</title>
   <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap');
 
   /* ── Notion-style palette ── */
   :root{
@@ -120,6 +120,33 @@
   .snap-svg{display:block;width:100%;height:auto}
   .snap-notes{font-size:.65rem;color:var(--muted);margin-top:4px;font-family:'Courier Prime',monospace}
 
+  /* ── JH Studio 風格：黑白灰、細字、圓角，與 public/tab-editor/style.css 同一套 ── */
+  :root{--bg:#fff;--panel:#f8f8f8;--surface:#f2f2f2;--border:#eee;--border-strong:#ccc;--text:#000;--muted:#767676;--accent:#000;--btn-bg:#f2f2f2;--btn-text:#000;--btn-border:transparent;--on-text:#fff}
+  .dark-theme{--bg:#161616;--panel:#0e0e0e;--surface:#242424;--border:#2a2a2a;--border-strong:#4a4a4a;--text:#fff;--muted:#9a9a9a;--btn-bg:#242424;--btn-text:#fff;--btn-border:transparent;--card:#1b1b1b;--on-text:#000}
+  body{font-family:Inter,'Noto Sans TC',-apple-system,'PingFang TC',sans-serif}
+  header{align-items:center;height:56px;padding:0 20px;gap:24px}
+  .brand{padding:0;border:0}
+  .brand-title{font-size:13px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+  .page-tabs{align-items:center;padding:3px;border-radius:12px;background:var(--surface)}
+  .page-tab,.page-tab:hover:not(.active){height:30px;padding:0 16px;border:0;border-radius:9px;font-size:13px;font-weight:500;background:none}
+  .page-tab.active{background:var(--bg);color:var(--text);font-weight:500;box-shadow:0 1px 3px #0000001a}
+  .header-right{padding:0}
+  select,button,input[type=number],input[type=text]{border-radius:10px;min-height:34px;padding:0 12px;font-size:13px}
+  button{font-weight:500}
+  :is(button,select):focus-visible{outline:2px solid var(--text);outline-offset:2px}
+  .btn-accent,.dark-theme .btn-accent{background:var(--text);color:var(--on-text);border-color:transparent;font-weight:500}
+  .btn-accent:hover:not(:disabled),.dark-theme .btn-accent:hover:not(:disabled){background:var(--text);opacity:.8}
+  .btn-ghost{background:transparent}
+  label{font-size:12px;margin-right:6px}
+  .fb-toolbar{background:var(--bg);padding:12px 20px;gap:14px}
+  .fb-body{padding:20px;background:var(--panel)}
+  .board-wrap,.dark-theme .board-wrap{border-radius:14px;background:var(--bg)}
+  .chord-panel{margin:16px 0 0;padding:18px;border-radius:14px;background:var(--bg);font-size:17px;font-weight:300}
+  .snap-hint{font-size:12px;padding:20px 0 8px}
+  .snapshots{margin:0;gap:12px}
+  .snap-card{border-radius:14px}
+  @media(max-width:600px){header{padding:0 12px;gap:10px}.page-tab,.page-tab:hover:not(.active){padding:0 12px}.fb-body{padding:12px}}
+
   /* PAGE 2: TAB EDITOR（public/tab-editor/ 的獨立頁面） */
   #tabFrame{flex:1;width:100%;border:0}
   </style>
@@ -131,7 +158,6 @@
   <div class="brand">
     <div>
       <div class="brand-title">Guitar Tool</div>
-      <div class="brand-sub">Fretboard · TAB Editor</div>
     </div>
   </div>
   <nav class="page-tabs">

@@ -8,8 +8,19 @@ const UNDO_LIMIT = 50
 const DIGIT_WINDOW_MS = 900
 const SAVE_DELAY_MS = 400
 const MESSAGE_MS = 3500
+const FONT_WAIT_MS = 1500
 const START_CURSOR = { track: 0, staff: 0, bar: 0, voice: 0, beat: 0, string: 6 }
 const KEYS = { '-7': 'C♭', '-6': 'G♭', '-5': 'D♭', '-4': 'A♭', '-3': 'E♭', '-2': 'B♭', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F♯', 7: 'C♯' }
+
+// 技巧按鈕放哪一組、畫什麼記號；第四格表示記號用樂譜字型
+const TECHNIQUE_VIEW = {
+  hammer: ['left', 'H/P', '擊勾弦'], slide: ['left', '╱', '滑音'], legatoSlide: ['left', 'sl.', '連滑'], slideIn: ['left', '↗', '滑入'], slideOut: ['left', '↘', '滑出'], vibrato: ['left', '∿∿', '抖音'],
+  tie: ['rhythm', '⁀', '延音'],
+  palmMute: ['right', 'P.M.', '手掌悶音'], letRing: ['right', 'ring', '延響'], tap: ['right', 'T', '點弦'], accent: ['right', '>', '重音'], down: ['right', '\uE610', '下撥', true], up: ['right', '\uE612', '上撥', true], staccato: ['right', '•', '斷奏'],
+  dead: ['tone', '✕', '悶音'], ghost: ['tone', '( )', '輕音'], harmonic: ['tone', '◇', '自然泛音'], pinch: ['tone', 'P.H.', '人工泛音'],
+}
+const INLAYS = new Set([3, 5, 7, 9, 15, 17, 19, 21])
+const OCTAVE_FRETS = new Set([12, 24])
 
 let song = null // { id, json }
 let score = null
@@ -26,10 +37,24 @@ let isDirty = false
 
 const api = new at.AlphaTabApi($('notation'), {
   core: { fontDirectory: new URL('vendor/font/', location.href).href, includeNoteBounds: true },
-  display: { staveProfile: 'ScoreTab' },
+  display: {
+    staveProfile: 'ScoreTab',
+    resources: {
+      tablatureFont: '13px Inter, sans-serif',
+      staffLineColor: '#c4c4c4', barSeparatorColor: '#888888', barNumberColor: '#aaaaaa', mainGlyphColor: '#111111', scoreInfoColor: '#000000',
+    },
+  },
   notation: { rhythmMode: 'ShowWithBars', elements: { scoreTitle: true, trackNames: false } },
   player: { playerMode: 'EnabledSynthesizer', soundFont: new URL('vendor/soundfont/sonivox.sf3', location.href).href, scrollElement: $('scroller'), enableUserInteraction: true },
 })
+
+// 譜面文字和介面用同一套字；引擎只分一般與粗體
+const SCORE_FONT = 'Inter, "Noto Sans TC", sans-serif'
+const { elementFonts } = api.settings.display.resources
+const { NotationElement } = at
+for (const element of elementFonts.keys()) elementFonts.set(element, at.model.Font.fromJson(`12px ${SCORE_FONT}`))
+for (const [element, size] of [[NotationElement.ScoreTitle, 28], [NotationElement.ScoreSubTitle, 15], [NotationElement.ScoreArtist, 14], [NotationElement.ScoreAlbum, 14], [NotationElement.EffectChordNames, 15], [NotationElement.EffectMarker, 14], [NotationElement.BarNumber, 11], [NotationElement.ScoreBendSlur, 11]]) elementFonts.set(element, at.model.Font.fromJson(`${size}px ${SCORE_FONT}`))
+api.updateSettings()
 
 function showMessage(text) {
   $('message').textContent = text
@@ -306,9 +331,9 @@ function refresh() {
   $('track').replaceChildren(...score.tracks.map((track, i) => new Option(track.name || `音軌 ${i + 1}`, i, false, i === cur.track)))
   document.title = `${score.title || '未命名樂譜'}｜六線譜編輯器`
   const { used, total } = E.barTicks(score, cur)
-  const quarters = ticks => Number((ticks / 960).toFixed(2))
-  const fill = used > total ? `，超出 ${quarters(used - total)} 個四分音符` : used && used < total ? `，還差 ${quarters(total - used)} 個四分音符` : ''
-  $('status').textContent = `第 ${cur.bar + 1}／${score.masterBars.length} 小節，第 ${cur.beat + 1} 個音${fill}`
+  const quarters = ticks => Number((ticks / 960 * master.timeSignatureDenominator / 4).toFixed(2)) // 以拍號的一拍為單位
+  const fill = used > total ? `，超出 ${quarters(used - total)} 拍` : used && used < total ? `，還差 ${quarters(total - used)} 拍` : ''
+  $('status').textContent = `${cur.bar + 1}／${score.masterBars.length}${fill}`
   drawFretboard()
   drawCursor()
 }
@@ -322,7 +347,8 @@ function drawFretboard() {
   const shape = tuning.join()
   if (shape !== fretboardShape) {
     fretboardShape = shape
-    board.style.gridTemplateColumns = `44px repeat(${E.MAX_FRET + 1}, 1fr)`
+    board.style.gridTemplateColumns = `34px 46px repeat(${E.MAX_FRET}, 1fr)`
+    const middle = Math.floor(tuning.length / 2)
     const strings = tuning.flatMap((pitch, row) => {
       const name = document.createElement('span')
       name.textContent = at.model.Tuning.getTextForTuning(pitch, false)
@@ -330,6 +356,9 @@ function drawFretboard() {
       return [name, ...Array.from({ length: E.MAX_FRET + 1 }, (_, fret) => {
         const button = document.createElement('button')
         button.textContent = fret
+        button.style.setProperty('--string', `${1 + row * 0.35}px`)
+        const hasInlay = (INLAYS.has(fret) && row === middle - 1) || (OCTAVE_FRETS.has(fret) && (row === middle - 2 || row === middle))
+        button.classList.toggle('inlay', hasInlay)
         button.tabIndex = -1
         button.dataset.string = tuning.length - row
         button.dataset.fret = fret
@@ -337,11 +366,19 @@ function drawFretboard() {
         return button
       })]
     })
-    board.replaceChildren(...strings)
+    const numbers = Array.from({ length: E.MAX_FRET + 2 }, (_, column) => {
+      const number = document.createElement('small')
+      const fret = column - 1
+      number.textContent = fret >= 0 ? fret : ''
+      number.classList.toggle('marked', INLAYS.has(fret) || OCTAVE_FRETS.has(fret))
+      return number
+    })
+    board.replaceChildren(...strings, ...numbers)
   }
   const beat = E.beatAt(score, cur)
   for (const cell of board.querySelectorAll('button')) press(cell, beat.getNoteOnString(Number(cell.dataset.string))?.fret === Number(cell.dataset.fret))
   for (const name of board.querySelectorAll('span')) name.classList.toggle('active-string', Number(name.dataset.stringName) === cur.string)
+  for (const cell of board.querySelectorAll('button')) cell.classList.toggle('active-string', Number(cell.dataset.string) === cur.string)
 }
 
 // ---------- 對話框 ----------
@@ -450,12 +487,17 @@ async function importFile(file) {
 
 // ---------- 事件 ----------
 for (const technique of E.TECHNIQUES) {
+  const [group, symbol, name, isGlyph] = TECHNIQUE_VIEW[technique.id]
   const button = document.createElement('button')
+  const mark = document.createElement('b')
+  mark.textContent = symbol
+  mark.classList.toggle('glyph', Boolean(isGlyph))
   button.id = `technique-${technique.id}`
-  button.textContent = technique.label
   button.title = technique.title
+  button.setAttribute('aria-label', name)
+  button.append(mark, ...(group === 'rhythm' ? [] : [name]))
   button.onclick = attempt(() => toggleTechnique(technique))
-  $('techniques').append(button)
+  $(`group-${group}`).append(button)
 }
 $('key').append(...Object.entries(KEYS).sort((a, b) => a[0] - b[0]).map(([value, label]) => new Option(`${label} 大調`, value)))
 instrumentForm.instrument.append(...Object.entries(E.INSTRUMENTS).map(([id, { label }]) => new Option(label, id)))
@@ -465,7 +507,10 @@ fillTunings()
 for (const [id, action] of Object.entries(actions)) $(id).onclick = attempt(action)
 for (const button of document.querySelectorAll('[data-duration]')) button.onclick = attempt(() => setPen({ duration: Number(button.dataset.duration) }))
 // 滑鼠點工具列後把焦點還給樂譜，快速鍵才不會按到按鈕
-document.querySelector('header').addEventListener('pointerup', event => { if (event.target.closest('button')) setTimeout(() => event.target.closest('button').blur()) })
+for (const area of document.querySelectorAll('header, .strip, aside')) area.addEventListener('pointerup', event => { const button = event.target.closest('button'); if (button) setTimeout(() => button.blur()) })
+const fileMenu = document.querySelector('.menu')
+document.addEventListener('click', event => { if (!event.target.closest('.menu > summary')) fileMenu.open = false })
+fileMenu.addEventListener('keydown', event => { if (event.key === 'Escape') { fileMenu.open = false; fileMenu.querySelector('summary').focus() } })
 
 /** 欄位改值才寫入；失敗就還原成目前的值。 */
 const bindField = (id, apply) => {
@@ -558,9 +603,16 @@ const moves = {
 }
 const commands = { z: undo, y: redo, c: actions['copy-bar'], v: actions['paste-bar'], s: actions['save-gp'] }
 
+// 注音輸入法開著時 event.key 會是 ㄅ、ㄍ 或 Process，改看實體按鍵
+const CODE_KEYS = { Period: '.', Comma: ',', Slash: '/', Minus: '-', Equal: '=', Space: ' ' }
+const keyOf = ({ key, code }) => {
+  if (key !== 'Process' && (key.length > 1 || /^[ -~]$/.test(key))) return key.length === 1 ? key.toLowerCase() : key
+  return /^(?:Key|Digit|Numpad)(\w)$/.exec(code)?.[1].toLowerCase() ?? CODE_KEYS[code] ?? key
+}
+
 document.addEventListener('keydown', attempt(event => {
-  if (!score || document.querySelector('dialog[open]') || isTyping(event.target)) return
-  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
+  if (!score || document.querySelector('dialog[open]') || isTyping(event.target) || event.target.closest('.menu')) return
+  const key = keyOf(event)
   if (event.metaKey || event.ctrlKey) {
     const command = key === 'z' && event.shiftKey ? redo : commands[key]
     if (!command) return
@@ -577,7 +629,7 @@ document.addEventListener('keydown', attempt(event => {
 
 api.postRenderFinished.on(() => drawCursor())
 api.playerReady.on(() => { $('play').disabled = false })
-api.playerStateChanged.on(({ state }) => { playing = state === 1; document.body.classList.toggle('playing', playing); $('play').textContent = playing ? '暫停' : '播放' })
+api.playerStateChanged.on(({ state }) => { playing = state === 1; document.body.classList.toggle('playing', playing); $('play').setAttribute('aria-label', playing ? '暫停' : '播放') })
 api.error.on(error => { console.error(error); showMessage(`樂譜引擎錯誤：${error.message}`) })
 document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) saveNow() })
 
@@ -604,6 +656,8 @@ async function importLegacy() {
 }
 
 async function start() {
+  // 字型要先到位，引擎才量得準文字寬度；沒網路就用系統字
+  await Promise.race([document.fonts.load('12px Inter'), new Promise(resolve => setTimeout(resolve, FONT_WAIT_MS))]).catch(() => {})
   await importLegacy()
   const last = localStorage.getItem('last-song')
   const saved = last ? await getSong(last) : null
