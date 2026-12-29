@@ -1,0 +1,49 @@
+:root { --ink: #1d2126; --muted: #5b6470; --line: #d5d9de; --bg: #eceef1; --panel: #fff; --accent: #1f5fbf; --accent-soft: #dce8fa; --danger: #b3261e }
+/* 由外層網站的明暗按鈕切換；譜紙維持白色 */
+:root.dark { color-scheme: dark; --ink: #e6e6e5; --muted: #aaaaa6; --line: #4a4a4a; --bg: #191919; --panel: #2f2f2f; --accent: #4a86dd; --accent-soft: #2f4566; --danger: #ff8a80 }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 14px/1.4 -apple-system, "PingFang TC", sans-serif; color: var(--ink); background: var(--bg) }
+header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 6px 10px; max-height: 50dvh; overflow-y: auto; flex: none }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 3px 0 }
+.grow { flex: 1 }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px }
+.muted { color: var(--muted) }
+button, input, select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 3px 9px; min-height: 28px }
+button { cursor: pointer; white-space: nowrap }
+button:hover:not(:disabled) { border-color: var(--accent) }
+button:disabled { opacity: .45; cursor: default }
+button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink) }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff }
+button.danger { color: var(--danger) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+label { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap }
+input[type=number] { width: 68px }
+.title { font-size: 17px; font-weight: 600; width: min(320px, 100%); border-color: transparent }
+.title:hover, .title:focus { border-color: var(--line) }
+#scroller { flex: 1; overflow: auto; padding: 16px; min-height: 120px; position: relative }
+#paper { position: relative; max-width: 1080px; margin: 0 auto; background: #fff; padding: 20px 0; box-shadow: 0 1px 4px #0002; cursor: text }
+#notation { position: relative }
+#cursor { position: absolute; border: 2px solid var(--accent); border-radius: 3px; background: #1f5fbf22; pointer-events: none; z-index: 5 }
+.at-cursor-bar { background: #1f5fbf14 }
+.at-cursor-beat { background: #1f5fbfaa; width: 3px }
+body:not(.playing) :is(.at-cursor-bar, .at-cursor-beat) { visibility: hidden }
+.at-selection div { background: #1f5fbf26 }
+footer { flex: none; background: var(--panel); border-top: 1px solid var(--line); overflow-x: auto; padding: 6px 10px }
+#fretboard { display: grid; min-width: 980px }
+#fretboard button { border: 0; border-right: 1px solid var(--line); border-radius: 0; min-height: 21px; padding: 0; font-size: 12px; color: var(--muted); background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat }
+#fretboard button:hover, #fretboard button:focus-visible { background: var(--accent-soft); color: var(--ink) }
+#fretboard button[aria-pressed=true] { background: var(--accent); color: #fff }
+#fretboard .active-string { font-weight: 700; color: var(--accent) }
+#fretboard span { font-size: 11px; text-align: center; color: var(--muted); line-height: 21px }
+#message { position: fixed; bottom: 180px; left: 50%; transform: translateX(-50%); background: #1d2126; color: #fff; padding: 8px 16px; border-radius: 6px; z-index: 20; max-width: 90vw }
+dialog { border: 1px solid var(--line); border-radius: 8px; padding: 20px; width: min(440px, 92vw); color: inherit }
+dialog::backdrop { background: #0005 }
+dialog h2 { margin: 0 0 12px; font-size: 18px }
+.field { display: grid; gap: 4px; margin-bottom: 12px; white-space: normal }
+.field input, .field select { width: 100% }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px }
+#songs { list-style: none; padding: 0; max-height: 50vh; overflow-y: auto }
+#songs li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line) }
+#songs .open-song { flex: 1; text-align: left; border: 0; overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 700px) { header { max-height: 38dvh } #scroller { padding: 6px } }

@@ -13,10 +13,9 @@ Build a distributable static site with `npm run build`. The output is in `dist/`
 
 ## Architecture
 
-- `src/music/`: testable music-theory and TAB-duration rules.
-- `src/core/`: browser storage and Web Audio boundaries.
-- `src/main.js`: application dependency boundary exposed to feature code during the incremental migration.
-- `index.html`: current UI and feature controllers. Its dependencies now come from the local Vite bundle instead of remote runtime CDN scripts.
-- `test/`: regression tests for musical rules.
+- `index.html`: site shell and fretboard page.
+- `src/music/theory.js`, `src/core/`: chord analysis, snapshot storage and Web Audio for the fretboard page.
+- `public/tab-editor/`: the TAB editor, a self-contained page loaded in an iframe. Built on [alphaTab](https://alphatab.net) (MPL-2.0, vendored with its licences). No build step.
+- `test/`: regression tests (`npm test`).
 
-Existing browser data uses the stable `guitar-tool-tab-v1` and `guitar-tool-snapshots-v1` keys, so the migration preserves saved lessons.
+Browser data: chord snapshots stay in `guitar-tool-snapshots-v1`. TAB songs live in the `tab-editor` IndexedDB. Songs from the previous editor (`guitar-tool-tab-v1`) are converted once by `public/tab-editor/legacy.mjs`; the old data is left untouched.

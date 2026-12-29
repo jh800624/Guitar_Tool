@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六線譜編輯器</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="row">
+    <input id="title" class="title" aria-label="曲名" placeholder="未命名樂譜">
+    <span id="saved" class="muted" role="status"></span>
+    <span class="grow"></span>
+    <button id="new">新樂譜</button>
+    <button id="library">我的樂譜</button>
+    <button id="open">開啟檔案</button>
+    <input id="file" type="file" hidden accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mxl,.cap,.alphatex,.atex">
+    <button id="save-gp" title="⌘S">存成 .gp</button>
+    <button id="save-midi">MIDI</button>
+    <button id="print">列印／PDF</button>
+  </div>
+  <div class="row">
+    <button id="play" class="primary" title="空白鍵" disabled>播放</button>
+    <button id="stop">停止</button>
+    <label>速度 <input id="tempo" type="number" min="20" max="400"></label>
+    <label>練習速度 <select id="speed"><option value="0.5">50%</option><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option><option value="1.25">125%</option></select></label>
+    <button id="metronome" aria-pressed="false">節拍器</button>
+    <button id="countin" aria-pressed="false">預備拍</button>
+    <button id="loop" aria-pressed="false" title="拖曳選取範圍後可只循環那一段">循環</button>
+    <span class="sep"></span>
+    <button id="undo" title="⌘Z">復原</button>
+    <button id="redo" title="⇧⌘Z">重做</button>
+    <span class="sep"></span>
+    <label>音軌 <select id="track"></select></label>
+    <button id="add-track">加音軌</button>
+    <button id="track-settings">音軌設定</button>
+    <label>顯示 <select id="view"><option value="both">五線譜＋六線譜</option><option value="tab">只有六線譜</option></select></label>
+    <label><input id="all-tracks" type="checkbox"> 全部音軌</label>
+  </div>
+  <div class="row" id="rhythm" role="group" aria-label="時值">
+    <button data-duration="1">全音符</button><button data-duration="2">二分</button><button data-duration="4">四分</button><button data-duration="8">八分</button><button data-duration="16">十六分</button><button data-duration="32">三十二分</button>
+    <button id="dot" title=".">附點</button>
+    <button id="triplet" title="/">三連音</button>
+    <button id="rest" title="R">休止</button>
+    <span class="sep"></span>
+    <button id="insert-beat" title="Insert 或 ,">插入一拍</button>
+    <button id="delete" title="Delete">刪除</button>
+    <span class="sep"></span>
+    <button id="add-bar">加小節</button>
+    <button id="delete-bar">刪小節</button>
+    <button id="copy-bar" title="⌘C">複製小節</button>
+    <button id="paste-bar" title="⌘V">貼上小節</button>
+  </div>
+  <div class="row" id="techniques" role="group" aria-label="技巧">
+    <label>推弦 <select id="bend"><option value="">無</option><option value="half">半音</option><option value="full">全音</option><option value="release">推後放</option><option value="prebend">預推</option></select></label>
+  </div>
+  <div class="row">
+    <label>和弦 <input id="chord" size="6" placeholder="Am7"></label>
+    <label>文字 <input id="text" size="10"></label>
+    <label>段落 <input id="section" size="8" placeholder="主歌"></label>
+    <label>拍號 <input id="timesig" size="4"></label>
+    <label>調號 <select id="key"></select></label>
+    <button id="repeat-start">反覆開始</button>
+    <button id="repeat-end">反覆結束</button>
+    <span class="grow"></span>
+    <span id="status" class="muted" role="status"></span>
+  </div>
+</header>
+<main id="scroller">
+  <div id="paper"><div id="notation"></div><div id="cursor" hidden></div></div>
+</main>
+<footer><div id="fretboard" role="group" aria-label="指板，點一下輸入音符"></div></footer>
+<div id="message" role="alert" hidden></div>
+
+<dialog id="instrument-dialog">
+  <form method="dialog">
+    <h2 id="instrument-heading"></h2>
+    <label class="field" data-only="new">曲名 <input name="title"></label>
+    <label class="field">樂器 <select name="instrument"></select></label>
+    <label class="field">調弦 <select name="tuning"></select></label>
+    <label class="field">自訂調弦（由細弦到粗弦，選填）<input name="custom" placeholder="E4 B3 G3 D3 A2 E2"></label>
+    <label class="field" data-only="new">拍號 <input name="timesig" value="4/4"></label>
+    <label class="field" data-only="new">速度 <input name="tempo" type="number" value="100" min="20" max="400"></label>
+    <div class="actions"><button value="cancel" formnovalidate>取消</button><button value="ok" class="primary">建立</button></div>
+  </form>
+</dialog>
+<dialog id="track-dialog">
+  <form method="dialog">
+    <h2>音軌設定</h2>
+    <label class="field">名稱 <input name="name"></label>
+    <label class="field">調弦（由細弦到粗弦）<input name="tuning"></label>
+    <label class="field">移調夾 <input name="capo" type="number" min="0" max="12"></label>
+    <label class="field">音量 <input name="volume" type="range" min="0" max="16"></label>
+    <div class="actions"><button value="delete" class="danger" formnovalidate>刪除音軌</button><span class="grow"></span><button value="cancel" formnovalidate>取消</button><button value="ok" class="primary">套用</button></div>
+  </form>
+</dialog>
+<dialog id="library-dialog">
+  <h2>我的樂譜</h2>
+  <p class="muted">存在這個瀏覽器裡。重要的譜請另外存成 .gp 檔。</p>
+  <ul id="songs"></ul>
+  <form method="dialog" class="actions"><button>關閉</button></form>
+</dialog>
+
+<script src="vendor/alphaTab.min.js"></script>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
