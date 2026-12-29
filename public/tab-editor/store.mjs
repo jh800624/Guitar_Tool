@@ -20,6 +20,5 @@ const run = async (mode, action) => {
 }
 
 export const putSong = song => run('readwrite', store => store.put(song))
-export const getSong = id => run('readonly', store => store.get(id))
 export const deleteSong = id => run('readwrite', store => store.delete(id))
 export const listSongs = async () => (await run('readonly', store => store.getAll())).toSorted((a, b) => b.updated - a.updated)

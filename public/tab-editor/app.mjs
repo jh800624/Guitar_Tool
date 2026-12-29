@@ -1,5 +1,5 @@
 import * as E from './edit.mjs'
-import { putSong, getSong, deleteSong, listSongs } from './store.mjs'
+import { putSong, deleteSong, listSongs } from './store.mjs'
 import { convertLegacy, LEGACY_KEY } from './legacy.mjs'
 
 const at = globalThis.alphaTab
@@ -114,7 +114,6 @@ async function openSong(next, json) {
   redoStack = []
   lastDigit = null
   show(json, START_CURSOR)
-  localStorage.setItem('last-song', next)
   $('scroller').scrollTop = 0
   return true
 }
@@ -642,10 +641,8 @@ async function importLegacy() {
   try {
     const old = convertLegacy(JSON.parse(raw))
     if (old) {
-      const id = crypto.randomUUID()
       const title = old.title || '舊版樂譜'
-      await putSong({ id, json: E.serialize(old), title, updated: Date.now() })
-      if (!localStorage.getItem('last-song')) localStorage.setItem('last-song', id)
+      await putSong({ id: crypto.randomUUID(), json: E.serialize(old), title, updated: Date.now() })
       showMessage(`舊版編輯器的「${title}」已放進「我的樂譜」`)
     }
     localStorage.setItem('legacy-tab-imported', '1')
@@ -659,8 +656,7 @@ async function start() {
   // 字型要先到位，引擎才量得準文字寬度；沒網路就用系統字
   await Promise.race([document.fonts.load('12px Inter'), new Promise(resolve => setTimeout(resolve, FONT_WAIT_MS))]).catch(() => {})
   await importLegacy()
-  const last = localStorage.getItem('last-song')
-  const saved = last ? await getSong(last) : null
-  if (saved) { await openSong(saved.id, saved.json); $('saved').textContent = '已儲存' } else await createSong(E.newScore())
+  // 每次都從空白譜開始；動筆後才會存，「我的樂譜」不會堆滿空譜
+  await openSong(crypto.randomUUID(), E.serialize(E.newScore()))
 }
 attempt(start)()
