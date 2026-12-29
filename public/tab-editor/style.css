@@ -3,7 +3,7 @@
 :root {
   color-scheme: light;
   --white: #fff; --bg: #f8f8f8; --light: #f2f2f2; --border: #eee; --mid: #ccc; --muted: #767676; --body: #444; --ink: #000; --on-ink: #fff; --hover: #e4e4e4;
-  --blue: #e7f3f8; --yellow: #fbf3db; --purple: #f1ecf8; --danger: #b3261e; --record: #e5372b;
+  --blue: #e7f3f8; --yellow: #fbf3db; --purple: #f1ecf8; --danger: #b3261e;
   --wood: #fafafa; --fret: #d2d2d2; --string-color: #a9a9a9; --inlay: #dedede;
   --shadow: 0 8px 24px #00000014, 0 24px 64px #0000001a;
 }
@@ -55,8 +55,6 @@ input[type=checkbox], input[type=range] { accent-color: var(--ink) }
 .play:hover:not(:disabled) { background: var(--body) }
 .play .icon { width: 22px; height: 22px }
 body:not(.playing) .play .icon:last-child, .playing .play .icon:first-child { display: none }
-.record { width: 34px; padding: 0; display: grid; place-items: center; margin-right: 4px; border-radius: 50% }
-.record i { width: 14px; height: 14px; border-radius: 50%; background: var(--record) }
 .tempo { display: flex; align-items: center; height: 34px; padding-left: 10px; margin-left: 6px; border-radius: 10px; background: var(--light); color: var(--ink) }
 .tempo .glyph { font-size: 17px; translate: 0 5px }
 .tempo input { width: 46px; padding: 0 8px; appearance: textfield; border: 0; background: none; font-weight: 500; font-variant-numeric: tabular-nums }
@@ -141,30 +139,6 @@ dialog h2 { margin: 0 0 18px; font-size: 24px; font-weight: 300; letter-spacing:
 .field input[type=range] { padding: 0 }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px }
 .actions button { height: 40px; padding: 0 20px }
-/* 錄音轉譜 */
-#record-dialog { width: min(680px, 94vw); max-height: 94dvh }
-#record-dialog [data-for] { display: none }
-#record-dialog[data-step=count] [data-for~=count],
-#record-dialog[data-step=record] [data-for~=record],
-#record-dialog[data-step=analyze] [data-for~=analyze],
-#record-dialog[data-step=review] [data-for~=review],
-#record-dialog[data-step=failed] [data-for~=failed] { display: revert }
-#record-dialog:is([data-step=review], [data-step=failed]) .options[data-for] { display: grid }
-#record-dialog p { margin: 10px 0 }
-.live { text-align: center }
-.live strong { display: block; height: 130px; font-size: 104px; font-weight: 300; line-height: 130px; letter-spacing: -.04em; color: var(--muted); font-variant-numeric: tabular-nums }
-[data-step=record] .live strong { color: var(--record) }
-progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--light) }
-progress::-webkit-progress-bar { background: var(--light) }
-progress::-webkit-progress-value { background: var(--ink) }
-progress::-moz-progress-bar { background: var(--ink) }
-.preview { max-height: 34dvh; overflow: auto; padding: 8px 0; background: #fff; border: 1px solid var(--border); border-radius: 14px }
-audio { width: 100%; height: 40px }
-.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 10px; margin-top: 12px; align-items: end }
-.options .check { height: 38px; margin-bottom: 14px }
-.shift { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
-.shift button { height: 38px }
-.error { color: var(--danger) }
 #songs { list-style: none; margin: 16px 0 0; padding: 0; max-height: 50vh; overflow-y: auto }
 #songs li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border) }
 #songs .open-song { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; font-weight: 400 }

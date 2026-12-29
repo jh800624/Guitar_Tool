@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 const version = Date.now().toString(36);
@@ -9,9 +9,9 @@ const stampTabEditor = {
   name: 'stamp-tab-editor',
   apply: 'build',
   closeBundle() {
-    for (const file of readdirSync('dist/tab-editor').filter(name => /\.(html|mjs)$/.test(name))) {
+    for (const file of ['index.html', 'app.mjs', 'legacy.mjs']) {
       const path = `dist/tab-editor/${file}`;
-      writeFileSync(path, readFileSync(path, 'utf8').replace(/((?:href|src)="|'\.\/)(style\.css|[\w-]+\.mjs)(["'])/g, `$1$2?v=${version}$3`));
+      writeFileSync(path, readFileSync(path, 'utf8').replace(/((?:href|src)="|from '\.\/)(style\.css|\w+\.mjs)(["'])/g, `$1$2?v=${version}$3`));
     }
   },
 };

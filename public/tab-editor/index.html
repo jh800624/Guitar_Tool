@@ -29,7 +29,6 @@
     <span id="saved" class="muted" role="status"></span>
   </div>
   <div class="transport" role="group" aria-label="播放">
-    <button id="record" class="record" aria-label="錄音轉譜" title="錄音轉譜：預備一小節後開始錄"><i></i></button>
     <button id="play" class="play" aria-label="播放" title="播放／暫停（空白鍵）" disabled><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
     <button id="stop" class="icon-button" aria-label="停止" title="停止"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg></button>
     <label class="tempo"><span class="glyph" aria-hidden="true">&#xECA5;</span><input id="tempo" type="number" min="20" max="400" aria-label="速度"></label>
@@ -47,14 +46,12 @@
       <div>
         <button id="new">新樂譜</button>
         <button id="open">開啟檔案</button>
-        <button id="open-audio">從音檔轉譜</button>
         <hr>
         <button id="save-gp">存成 Guitar Pro <kbd>⌘S</kbd></button>
         <button id="save-midi">存成 MIDI</button>
         <button id="print">列印／PDF</button>
       </div>
     </details>
-    <input id="audio-file" type="file" hidden accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg">
     <input id="file" type="file" hidden accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mxl,.cap,.alphatex,.atex">
   </div>
 </header>
@@ -149,40 +146,6 @@
     <label class="field">移調夾 <input name="capo" type="number" min="0" max="12"></label>
     <label class="field">音量 <input name="volume" type="range" min="0" max="16"></label>
     <div class="actions"><button value="delete" class="danger" formnovalidate>刪除音軌</button><span class="grow"></span><button value="cancel" formnovalidate>取消</button><button value="ok" class="primary">套用</button></div>
-  </form>
-</dialog>
-<dialog id="record-dialog" data-step="count">
-  <form method="dialog">
-    <h2>錄音轉譜</h2>
-    <div class="live" data-for="count record">
-      <strong data-part="count"></strong>
-      <p data-part="hint" role="status"></p>
-      <progress data-part="level" max="1" aria-label="輸入音量"></progress>
-    </div>
-    <div data-for="analyze"><p role="status">正在聽音高…</p><progress data-part="progress" max="1" aria-label="辨識進度"></progress></div>
-    <div data-for="review">
-      <div class="preview"><div data-part="preview"></div></div>
-      <p data-part="summary" role="status"></p>
-      <audio data-part="audio" controls></audio>
-      <div class="options">
-        <label class="field" data-only="file">音檔速度（估計，差一倍請自己改）<input name="tempo" type="number" min="20" max="400"></label>
-        <label class="field">最短音符 <select name="grid"><option value="8">八分音符</option><option value="16" selected>十六分音符</option><option value="triplet">八分三連音</option></select></label>
-        <label class="field">內容 <select name="mode"><option value="chord">和弦或多音</option><option value="single">單音旋律</option></select></label>
-        <label class="field">靈敏度 <select name="sensitivity"><option value="low">低：假音較少</option><option value="normal" selected>一般</option><option value="high">高：小聲音也要</option></select></label>
-        <div class="field">整段移動一格 <div class="shift"><button type="button" class="soft" data-part="earlier">往前</button><button type="button" class="soft" data-part="later">往後</button></div></div>
-      </div>
-    </div>
-    <p data-part="error" class="error" role="alert" hidden></p>
-    <div class="options" data-for="review failed">
-      <label class="field">輸入裝置 <select name="device"><option value="">系統預設</option></select></label>
-      <label class="check"><input name="click" type="checkbox" checked> 錄音時繼續打節拍</label>
-    </div>
-    <div class="actions">
-      <button type="button" data-part="cancel">取消</button>
-      <button type="button" data-part="again" data-for="review failed">重錄</button>
-      <button type="button" data-part="stop" class="primary" data-for="count record">停止錄音</button>
-      <button type="button" data-part="write" class="primary" data-for="review">寫進樂譜</button>
-    </div>
   </form>
 </dialog>
 <dialog id="library-dialog">
